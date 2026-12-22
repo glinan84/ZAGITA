@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZAGITA | Marketing-Web Strategies</title>
+  <style>
+    :root {
+      --navy-dark: #050c1b;
+      --navy: #0b1631;
+      --navy-card: #112147;
+      --gold: #d4a62a;
+      --gold-bright: #f2c94c;
+      --cyan: #38bdf8;
+      --white: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background-color: var(--navy-dark);
+      color: var(--white);
+    }
+
+    body {
+      overflow-x: hidden;
+      background-color: var(--navy-dark);
+      line-height: 1.6;
+    }
+
+    /* ================= HERO / PANTALLA INICIAL ================= */
+    #hero {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #142857 0%, #09142c 55%, #040916 100%);
+      overflow: hidden;
+      padding: 2rem;
+    }
+
+    #universe-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Palabras flotantes con destellos */
+    .keywords-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .spark-word {
+      position: absolute;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(248, 250, 252, 0.92);
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.95), 0 0 30px rgba(212, 166, 42, 0.65);
+      opacity: 0;
+      white-space: nowrap;
+      animation: sparkFade 6.4s infinite ease-in-out;
+      font-size: clamp(0.75rem, 1.8vw, 1.2rem);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .spark-word::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 10px 3px var(--gold-bright), 0 0 20px 6px rgba(56, 189, 248, 0.65);
+    }
+
+    .kw-1 { top: 18%; left: 10%; animation-delay: 0s; }
+    .kw-2 { top: 22%; right: 8%; animation-delay: 1.6s; }
+    .kw-3 { bottom: 22%; left: 8%; animation-delay: 3.2s; }
+    .kw-4 { bottom: 18%; right: 10%; animation-delay: 4.8s; }
+
+    @keyframes sparkFade {
+      0%   { opacity: 0; transform: scale(0.92) translateY(8px); }
+      20%  { opacity: 0.95; transform: scale(1) translateY(0); }
+      45%  { opacity: 0.85; transform: scale(1.03) translateY(-4px); }
+      72%  { opacity: 0; transform: scale(0.95) translateY(-10px); }
+      100% { opacity: 0; }
+    }
+
+    /* Botón central del logotipo */
+    .logo-trigger {
+      position: relative;
+      z-index: 3;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1rem;
+      padding: 1.5rem 2.5rem;
+      border-radius: 24px;
+      transition: transform 0.35s ease, filter 0.35s ease;
+    }
+
+    .logo-trigger::after {
+      content: '';
+      position: absolute;
+      inset: -16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(212, 166, 42, 0.08) 45%, transparent 72%);
+      z-index: -1;
+      animation: pulseGlow 4s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.94); opacity: 0.6; }
+      50%      { transform: scale(1.12); opacity: 1; }
+    }
+
+    .logo-trigger:hover {
+      transform: scale(1.05);
+      filter: drop-shadow(0 0 24px rgba(212, 166, 42, 0.5));
+    }
+
+    .logo-trigger:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 6px;
+    }
+
+    .zagita-svg {
+      width: clamp(210px, 34vw, 390px);
+      height: auto;
+      display: block;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.75rem, 1.4vw, 0.98rem);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .enter-hint {
+      position: relative;
+      z-index: 3;
+      margin-top: 1.1rem;
+      font-size: 0.82rem;
+      color: var(--gold-bright);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      animation: bounceHint 2s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes bounceHint {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(6px); }
+    }
+
+    /* ================= BARRA DE NAVEGACIÓN ================= */
+    header.main-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(5, 12, 27, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(212, 166, 42, 0.28);
+      padding: 0.9rem 1.5rem;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: var(--white);
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      font-size: 1.15rem;
+    }
+
+    .nav-brand .gold {
+      color: var(--gold);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--white);
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      position: relative;
+      padding: 0.35rem 0;
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      transition: width 0.25s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--gold-bright);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      width: 100%;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--white);
+      padding: 0.45rem 0.65rem;
+      border-radius: 8px;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    /* ================= SECCIONES ================= */
+    main {
+      background: linear-gradient(180deg, var(--navy-dark) 0%, var(--navy) 50%, var(--navy-dark) 100%);
+    }
+
+    section.content-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 5.5rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      scroll-margin-top: 72px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      color: var(--gold-bright);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      color: var(--white);
+    }
+
+    .section-lead {
+      max-width: 740px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .purpose-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+      background: rgba(17, 33, 71, 0.6);
+      border: 1px solid rgba(212, 166, 42, 0.25);
+      border-radius: 20px;
+      padding: 2.5rem;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: rgba(17, 33, 71, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--gold);
+    }
+
+    .card h3 {
+      font-size: 1.22rem;
+      margin-bottom: 0.7rem;
+      color: var(--white);
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .clients-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .client-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      border-radius: 12px;
+      padding: 1.8rem 1.2rem;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .contact-form {
+      max-width: 620px;
+      display: grid;
+      gap: 1.15rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      color: var(--white);
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      background: rgba(5, 12, 27, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      color: var(--white);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold) 0%, #b8860b 100%);
+      color: #050c1b;
+      border: none;
+      border-radius: 10px;
+      padding: 0.95rem 1.8rem;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      width: fit-content;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      opacity: 0.95;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      background-color: #040916;
+    }
+
+    /* ================= RESPONSIVIDAD ================= */
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        background: rgba(5, 12, 27, 0.98);
+        padding: 1.5rem;
+        gap: 1.2rem;
+        border-bottom: 1px solid rgba(212, 166, 42, 0.28);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .kw-1 { top: 10%; left: 6%; }
+      .kw-2 { top: 19%; right: 6%; }
+      .kw-3 { bottom: 20%; left: 6%; }
+      .kw-4 { bottom: 10%; right: 6%; }
+
+      section.content-section {
+        padding: 3.75rem 1.25rem;
+      }
+
+      .purpose-box {
+        padding: 1.75rem;
+      }
+    }
+
+    @media (max-height: 500px) and (orientation: landscape) {
+      .zagita-svg { width: 170px; }
+      .logo-trigger { padding: 0.75rem 1.5rem; gap: 0.5rem; }
+      .kw-1 { top: 12%; left: 5%; }
+      .kw-2 { top: 12%; right: 5%; }
+      .kw-3 { bottom: 12%; left: 5%; }
+      .kw-4 { bottom: 12%; right: 5%; }
+      .enter-hint { margin-top: 0.5rem; font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PANTALLA DE INICIO (HERO) ================= -->
+  <section id="hero" aria-label="Inicio ZAGITA">
+    <canvas id="universe-canvas"></canvas>
+
+    <!-- Palabras con destellos -->
+    <div class="keywords-layer" aria-hidden="true">
+      <div class="spark-word kw-1">Marketing</div>
+      <div class="spark-word kw-2">Desarrollo Web</div>
+      <div class="spark-word kw-3">Inteligencia Artificial</div>
+      <div class="spark-word kw-4">Estrategias de comercialización</div>
+    </div>
+
+    <!-- Logotipo central interactivo -->
+    <button type="button" class="logo-trigger" id="enter-site-btn" aria-label="Entrar a ZAGITA">
+      <svg class="zagita-svg" viewBox="0 0 420 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logotipo ZAGITA">
+        <!-- Monograma AZ -->
+        <path d="M108 168 L174 34 L218 145 M138 118 L286 38 L216 168 L314 106" stroke="#f8fafc" stroke-width="17" stroke-linecap="square" stroke-linejoin="miter"/>
+        <!-- Texto ZAGITA (A y I en dorado) -->
+        <text x="210" y="246" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="68" letter-spacing="8">
+          <tspan fill="#f8fafc">Z</tspan><tspan fill="#d4a62a">A</tspan><tspan fill="#f8fafc">G</tspan><tspan fill="#d4a62a">I</tspan><tspan fill="#f8fafc">TA</tspan>
+        </text>
+      </svg>
+      <div class="hero-subtitle">Marketing-Web Strategies</div>
+    </button>
+
+    <div class="enter-hint">Haz clic en el logotipo para ingresar ↓</div>
+  </section>
+
+  <!-- ================= BARRA DE INICIO ================= -->
+  <header class="main-nav" id="inicio">
+    <nav class="nav-container" aria-label="Navegación principal">
+      <a href="#hero" class="nav-brand">
+        Z<span class="gold">A</span>G<span class="gold">I</span>TA
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#proposito">Propósito</a></li>
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#clientes">Clientes</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ================= CONTENIDO PRINCIPAL ================= -->
+  <main>
+    <!-- Propósito -->
+    <section id="proposito" class="content-section">
+      <span class="section-tag">Quiénes somos</span>
+      <h2 class="section-title">Propósito</h2>
+      <p class="section-lead">
+        En ZAGITA Marketing-Web Strategies impulsamos el crecimiento de marcas y negocios combinando visión comercial, desarrollo tecnológico e inteligencia artificial aplicada.
+      </p>
+      <div class="purpose-box">
+        <div>
+          <h3 style="color: var(--gold-bright); margin-bottom: 0.6rem;">Misión</h3>
+          <p style="color: var(--muted);">
+            Diseñar ecosistemas digitales y estrategias de comercialización medibles que conecten con clientes reales y aceleren la rentabilidad de cada proyecto.
+          </p>
+        </div>
+        <div>
+          <h3 style="color: var(--gold-bright); margin-bottom: 0.6rem;">Visión</h3>
+          <p style="color: var(--muted);">
+            Ser el aliado estratégico de referencia en transformación digital, automatización e innovación web para empresas en expansión.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Servicios -->
+    <section id="servicios" class="content-section">
+      <span class="section-tag">Soluciones integrales</span>
+      <h2 class="section-title">Servicios</h2>
+      <p class="section-lead">
+        Cuatro pilares diseñados para escalar tu presencia digital y tus resultados comerciales.
+      </p>
+      <div class="grid-cards">
+        <article class="card">
+          <h3>Marketing</h3>
+          <p>Posicionamiento de marca, campañas digitales orientadas a conversión, análisis de audiencias y gestión de identidad visual.</p>
+        </article>
+        <article class="card">
+          <h3>Desarrollo Web</h3>
+          <p>Sitios web responsivos, aplicaciones a medida, sistemas CRM y plataformas rápidas optimizadas para PC, tablet y móvil.</p>
+        </article>
+        <article class="card">
+          <h3>Inteligencia Artificial</h3>
+          <p>Automatización de procesos, asistentes inteligentes, optimización de flujos de trabajo y herramientas potenciadas con IA.</p>
+        </article>
+        <article class="card">
+          <h3>Estrategias de comercialización</h3>
+          <p>Arquitectura de embudos de venta, cotizadores interactivos, prospección estructurada y planes de crecimiento comercial.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Clientes -->
+    <section id="clientes" class="content-section">
+      <span class="section-tag">Casos y alianzas</span>
+      <h2 class="section-title">Clientes</h2>
+      <p class="section-lead">
+        Espacio preparado para destacar las marcas, empresas y proyectos que confían en ZAGITA.
+      </p>
+      <div class="clients-grid">
+        <div class="client-item">Marca Aliada 01</div>
+        <div class="client-item">Marca Aliada 02</div>
+        <div class="client-item">Marca Aliada 03</div>
+        <div class="client-item">Marca Aliada 04</div>
+      </div>
+    </section>
+
+    <!-- Contacto -->
+    <section id="contacto" class="content-section">
+      <span class="section-tag">Hablemos</span>
+      <h2 class="section-title">Contacto</h2>
+      <p class="section-lead">
+        Cuéntanos sobre tu proyecto y construyamos una estrategia a la medida de tus objetivos.
+      </p>
+      <form class="contact-form" id="contact-form">
+        <div class="form-group">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required />
+        </div>
+        <div class="form-group">
+          <label for="correo">Correo electrónico</label>
+          <input type="email" id="correo" name="correo" placeholder="nombre@empresa.com" required />
+        </div>
+        <div class="form-group">
+          <label for="mensaje">¿Qué proyecto tienes en mente?</label>
+          <textarea id="mensaje" name="mensaje" rows="4" placeholder="Describe brevemente tus necesidades..." required></textarea>
+        </div>
+        <button type="submit" class="btn-primary">Enviar mensaje</button>
+        <p id="form-status" style="color: var(--gold-bright); font-size: 0.9rem; display: none;">
+          Gracias por escribirnos. Este formulario es de prueba y está listo para conectarse a tu correo o CRM.
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    © <span id="year"></span> ZAGITA Marketing-Web Strategies. Todos los derechos reservados.
+  </footer>
+
+  <script>
+    // Año dinámico en footer
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Desplazamiento al hacer clic en el logotipo central
+    document.getElementById('enter-site-btn').addEventListener('click', () => {
+      document.getElementById('inicio').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Menú móvil
+    const menuToggle = document.getElementById('menu-toggle');
+    const navLinks = document.getElementById('nav-links');
+
+    menuToggle.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Simulación de envío de formulario
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('form-status').style.display = 'block';
+      e.target.reset();
+    });
+
+    // Animación de universo tecnológico en Canvas
+    const canvas = document.getElementById('universe-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let width, height;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = document.getElementById('hero').offsetHeight;
+      initParticles();
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(Math.floor((width * height) / 14000), 110);
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 2 + 0.6,
+          gold: Math.random() > 0.72
+        });
+      }
+    }
+
+    function drawUniverse() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.gold ? 'rgba(242, 201, 76, 0.85)' : 'rgba(125, 211, 252, 0.75)';
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            const alpha = (1 - dist / 130) * 0.28;
+            ctx.strokeStyle = p.gold || p2.gold
+              ? `rgba(212, 166, 42, ${alpha})`
+              : `rgba(56, 189, 248, ${alpha})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(drawUniverse);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    drawUniverse();
+  </script>
+</body>
+</html>
